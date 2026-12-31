@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登记系统</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico?sharecode=V5W3L7HL56&v=151">
+<link rel="apple-touch-icon" href="icon.png?sharecode=V5W3L7HL56&v=151">
+<link rel="stylesheet" href="style.css?sharecode=V5W3L7HL56&v=151">
+<script>
+// 扫屏配色跟随来源业务端：从用户端/注册端返回=白色（默认）
+(function () {
+  var t = '';
+  try { t = sessionStorage.getItem('checkin_wipe_theme') || ''; } catch (e) {}
+  if (t === 'light') document.documentElement.classList.add('wipe-light');
+})();
+</script>
+</head>
+<body>
+<div class="page-wipe" id="pageWipe" aria-hidden="true">
+  <span class="wipe-sweep"></span>
+  <span class="wipe-corner tl"></span><span class="wipe-corner tr"></span><span class="wipe-corner bl"></span><span class="wipe-corner br"></span>
+  <div class="wipe-core"><div class="wipe-mark">登</div><div class="wipe-name">CHECK-IN SYSTEM</div><div class="wipe-sub"><span class="t-go">正在进入 · LOADING</span><span class="t-back">正在返回首页 · LOADING</span></div></div>
+  <div class="wipe-bar"><i></i></div>
+  <div class="wipe-loading"><span class="ring"></span><span>Loading...</span></div>
+</div>
+<div class="page-reveal" aria-hidden="true">
+  <span class="wipe-sweep"></span>
+  <span class="wipe-corner tl"></span><span class="wipe-corner tr"></span><span class="wipe-corner bl"></span><span class="wipe-corner br"></span>
+  <div class="wipe-core"><div class="wipe-mark">登</div><div class="wipe-name">CHECK-IN SYSTEM</div><div class="wipe-sub"><span class="t-go">正在进入 · LOADING</span><span class="t-back">正在返回首页 · LOADING</span></div></div>
+  <div class="wipe-bar"><i></i></div>
+  <div class="wipe-loading"><span class="ring"></span><span>Loading...</span></div>
+</div>
+<div class="home-page">
+  <div class="home-rail left" aria-hidden="true">
+    <span class="tick"></span><span>CHECK-IN SYSTEM · 2026</span><span class="tick short"></span>
+  </div>
+  <div class="home-rail right" aria-hidden="true">
+    <span class="tick"></span><span>REGISTRATION · ONLINE</span><span class="tick short"></span>
+  </div>
+  <div class="home-status">
+    <span class="hs-left"><i class="dot"></i> SYSTEM ONLINE</span>
+    <span class="hs-right mono">CHECK-IN SYSTEM &nbsp;/&nbsp; V<span id="uiVersion">1.00</span></span>
+  </div>
+
+  <div class="user-shell" style="padding-top:4vh">
+    <header class="user-header">
+      <div class="brand-row">
+        <div class="brand-mark">登</div>
+        <div>
+          <h1>登记系统</h1>
+          <div class="sub mono">CHECK-IN SYSTEM</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="entry-grid">
+      <a href="register.html?sharecode=V5W3L7HL56&v=151" class="card entry-card entry-card-register">
+        <span class="entry-index mono">01</span>
+        <div class="entry-icon">✚</div>
+        <div class="entry-tag">ACCOUNT SETUP</div>
+        <div class="entry-title">创建账号</div>
+        <div class="entry-desc">云端保存</div>
+        <div class="btn btn-outline entry-btn">创建账号 <span class="entry-card-arrow">→</span></div>
+      </a>
+      <a href="user.html?sharecode=V5W3L7HL56&v=151" class="card entry-card entry-card-user">
+        <span class="entry-index mono">02</span>
+        <div class="entry-icon">👤</div>
+        <div class="entry-tag">USER TERMINAL</div>
+        <div class="entry-title">用户端</div>
+        <div class="entry-desc">注册后登记</div>
+        <div class="btn btn-primary entry-btn">我要登记 <span class="entry-card-arrow">→</span></div>
+      </a>
+    </div>
+
+    <div class="home-steps">
+      <div class="step"><span class="step-no mono">STEP 01</span><span class="step-txt">创建账号</span></div>
+      <span class="step-arrow">→</span>
+      <div class="step"><span class="step-no mono">STEP 02</span><span class="step-txt">密码登记</span></div>
+    </div>
+
+    <div class="home-foot">
+      <span class="foot-line"></span>
+      <div class="site-copyright">· © 2026 MDYM522 All Rights Reserved ·</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 站点链接自动继承当前分享码，避免分享访问时跳转被拦截
+(function () {
+  var m = location.search.match(/[?&]sharecode=([^&]+)/);
+  var sc = m ? m[1] : 'V5W3L7HL56';
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (/\.html/.test(h)) a.setAttribute('href', h.split('?')[0] + '?sharecode=' + encodeURIComponent(sc));
+  });
+
+  // 点击入口卡片：卡片下沉 + 整屏扫过后跳转，动画明显可见
+  var wipe = document.getElementById('pageWipe');
+  function clearWipe() {
+    if (wipe) wipe.classList.remove('go');
+    document.querySelectorAll('.entry-card.is-clicked').forEach(function (c) {
+      c.classList.remove('is-clicked');
+    });
+  }
+  // 页面显示时（含浏览器返回/前进的缓存恢复）立刻清掉遮罩，防止卡死
+  window.addEventListener('pageshow', clearWipe);
+  clearWipe();
+  // 从用户端/注册端返回首页时，入口卡片依次滑入
+  try {
+    if (sessionStorage.getItem('checkinReturnHome') === '1') {
+      sessionStorage.removeItem('checkinReturnHome');
+      document.body.classList.add('returning-home', 'wipe-back');
+    }
+  } catch (e) {}
+  var wipeTimer = null;
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.entry-card') : null;
+    if (!card) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var href = card.getAttribute('href');
+    if (!href) return;
+    e.preventDefault();
+    // 清除上一次「返回首页」残留的方向状态，确保这次是正向进入
+    document.body.classList.remove('wipe-back', 'returning-home');
+    if (wipe) wipe.classList.remove('back');
+    card.classList.add('is-clicked');
+    // 主应用内入口均走白色扫屏（管理端已独立为单独应用）
+    var toLight = /user\.html|register\.html/.test(href);
+    if (toLight) document.documentElement.classList.add('wipe-light');
+    else document.documentElement.classList.remove('wipe-light');
+    try {
+      sessionStorage.setItem('checkin_nav_ts', String(Date.now()));
+      sessionStorage.setItem('checkin_wipe_theme', toLight ? 'light' : 'dark');
+    } catch (e) {}
+    if (wipe) wipe.classList.add('go');
+    clearTimeout(wipeTimer);
+    wipeTimer = setTimeout(clearWipe, 1800);
+    setTimeout(function () { location.href = href; }, 820);
+  });
+})();
+
+// 在线状态上报：有人停在首页同样算「在场」
+setTimeout(function () {
+  if (window.OnlineTracker) window.OnlineTracker.start('index');
+}, 400);
+</script>
+<script defer src="cloud-sdk.js?sharecode=V5W3L7HL56&v=151"></script>
+<script defer src="config.js?sharecode=V5W3L7HL56&v=151"></script>
+<script defer src="online.js?sharecode=V5W3L7HL56&v=151"></script>
+<script src="auto-update.js?sharecode=V5W3L7HL56&v=151"></script>
+</body>
+</html>

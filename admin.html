@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登记系统 · 管理后台</title>
+<link rel="icon" type="image/x-icon" href="admin-favicon.ico?sharecode=V5W3L7HL56&v=151">
+<link rel="apple-touch-icon" href="icon.png?sharecode=V5W3L7HL56&v=151">
+<link rel="stylesheet" href="admin-style.css?sharecode=V5W3L7HL56&v=151">
+<script src="cloud-sdk.js?sharecode=V5W3L7HL56&v=151"></script>
+<script src="config.js?sharecode=V5W3L7HL56&v=151"></script>
+</head>
+<body>
+<div class="page-reveal" aria-hidden="true">
+  <span class="wipe-sweep"></span>
+  <span class="wipe-corner tl"></span><span class="wipe-corner tr"></span><span class="wipe-corner bl"></span><span class="wipe-corner br"></span>
+  <div class="wipe-core"><div class="wipe-mark">登</div><div class="wipe-name">CHECK-IN SYSTEM</div><div class="wipe-sub"><span class="t-go">正在进入 · LOADING</span><span class="t-back">正在返回首页 · LOADING</span></div></div>
+  <div class="wipe-bar"><i></i></div>
+  <div class="wipe-loading"><span class="ring"></span><span>Loading...</span></div>
+</div>
+<div class="admin-shell">
+
+  <!-- 登录门 -->
+  <div class="gate" id="gate">
+    <span class="gate-corner tl"></span><span class="gate-corner tr"></span><span class="gate-corner bl"></span><span class="gate-corner br"></span>
+    <div class="gate-rail left" aria-hidden="true">ADMIN CONSOLE · 2026 <span class="tick"></span><span class="tick short"></span></div>
+    <div class="gate-rail right" aria-hidden="true">ACCESS CONTROL · ROOT <span class="tick"></span><span class="tick short"></span></div>
+    <form class="gate-box" id="gateForm">
+      <div class="gate-mark mono">ADMIN ONLY</div>
+      <h1>管理后台</h1>
+      <div class="sub">输入管理员密码</div>
+      <div class="field">
+        <label for="adminPw">管理员密码</label>
+        <input id="adminPw" type="password" placeholder="••••••••" required autofocus>
+      </div>
+      <div id="gateErr" class="err" style="margin-bottom:14px"></div>
+      <button class="btn btn-block" id="gateBtn" type="submit">进入后台 ▸</button>
+      <div style="margin-top:16px;font-size:12px;color:var(--admin-dim)">
+        <a class="home-link" href="index.html?sharecode=V5W3L7HL56&v=151">← 返回首页</a>
+        <a href="user.html?sharecode=V5W3L7HL56&v=151" style="color:var(--admin-dim);margin-left:10px">返回用户登记端 →</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- 控制台 -->
+  <div class="dash" id="dash">
+    <div class="topbar">
+      <div class="title">登记系统 <span>/ 控制台</span></div>
+      <div class="topbar-right">
+        <a class="home-link" href="index.html?sharecode=V5W3L7HL56&v=151">← 返回首页</a>
+        <span style="font-size:11px;color:var(--admin-dim);font-weight:700">自动同步 8s</span>
+        <button class="btn" id="refreshBtn">↻ 刷新</button>
+        <button class="btn" id="logoutBtn">退出</button>
+      </div>
+    </div>
+
+    <div class="dash-body">
+      <div class="stats">
+        <div class="stat stat-live"><div class="num mono" id="statOnline">0</div><div class="lbl">当前在线</div></div>
+        <div class="stat"><div class="num mono" id="statCheckins">0</div><div class="lbl">累计登记</div></div>
+        <div class="stat"><div class="num mono" id="statAccounts">0</div><div class="lbl">账号总数</div></div>
+        <div class="stat"><div class="num mono" id="statToday">0</div><div class="lbl">今日登记</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-panel="panelOnline">在线用户</button>
+        <button class="tab" data-panel="panelRecords">登记记录</button>
+        <button class="tab" data-panel="panelAccounts">账号管理</button>
+        <button class="tab" data-panel="panelSettings">修改密码</button>
+      </div>
+
+      <!-- 在线用户 -->
+      <section class="panel" id="panelOnline">
+        <div class="toolbar">
+          <div style="font-size:12px;color:var(--admin-dim)">5 分钟内活跃</div>
+          <div style="flex:1"></div>
+          <span class="mono" id="onlineSummary" style="color:var(--admin-dim);font-size:12px">在线 0</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>账号</th><th>姓名</th><th>设备</th><th>IP</th><th>所在页面</th><th>最后活跃</th></tr>
+            </thead>
+            <tbody id="onlineBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="onlineEmpty" hidden>当前没有在线用户</div>
+      </section>
+
+      <!-- 登记记录 -->
+      <section class="panel" id="panelRecords" hidden>
+        <div class="toolbar">
+          <div class="search"><input id="searchInput" placeholder="搜索姓名 / 账号 / 手机号 / 设备 / IP / 事由…"></div>
+          <button class="btn" id="searchBtn">搜索</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>谁</th><th>时间</th><th>设备</th><th>IP</th><th>事由</th><th>手机号</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="recordsEmpty" hidden>暂无登记记录</div>
+      </section>
+
+      <!-- 账号管理 -->
+      <section class="panel" id="panelAccounts" hidden>
+        <div class="toolbar">
+          <div style="flex:1"></div>
+          <button class="btn btn-danger-ghost" id="clearDisabledBtn" title="只清除已停用的账号，正常账号不受影响">清除停用</button>
+          <button class="btn" id="createAcctBtn">＋ 新建账号</button>
+        </div>
+        <div style="font-size:12px;color:var(--admin-dim);margin:0 0 10px">停用后同名可重建；彻底封禁请点「清除停用」。</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>账号</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+            </thead>
+            <tbody id="accountsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="accountsEmpty" hidden>暂无账号</div>
+      </section>
+
+      <!-- 修改密码 -->
+      <section class="panel" id="panelSettings" hidden>
+        <div class="section-title" style="color:var(--admin-text);border-color:var(--accent-2)">修改管理员密码</div>
+        <div style="max-width:440px">
+          <div class="field">
+            <label for="oldPw">当前密码</label>
+            <input id="oldPw" type="password">
+          </div>
+          <div class="field">
+            <label for="newPw">新密码</label>
+            <input id="newPw" type="password">
+          </div>
+          <div class="field">
+            <label for="newPw2">确认新密码</label>
+            <input id="newPw2" type="password">
+          </div>
+          <button class="btn" id="changePwBtn">保存新密码</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 弹窗：新建账号 / 重置密码 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal">
+      <h3 id="modalTitle">新建账号</h3>
+      <div id="modalFields">
+        <div class="field"><label>账号 *</label><input id="mUsername"></div>
+        <div class="field"><label>姓名 *</label><input id="mName"></div>
+        <div class="field"><label>手机号</label><input id="mPhone"></div>
+        <div class="field"><label>初始密码 *</label><input id="mPassword" type="password" autocomplete="new-password"></div>
+      </div>
+      <div id="modalErr" class="err" style="margin-bottom:12px"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalCancel">取消</button>
+        <button class="btn" id="modalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="page-wipe" id="pageWipe" aria-hidden="true">
+  <span class="wipe-sweep"></span>
+  <span class="wipe-corner tl"></span><span class="wipe-corner tr"></span><span class="wipe-corner bl"></span><span class="wipe-corner br"></span>
+  <div class="wipe-core"><div class="wipe-mark">登</div><div class="wipe-name">CHECK-IN SYSTEM</div><div class="wipe-sub"><span class="t-go">正在进入 · LOADING</span><span class="t-back">正在返回首页 · LOADING</span></div></div>
+  <div class="wipe-bar"><i></i></div>
+  <div class="wipe-loading"><span class="ring"></span><span>Loading...</span></div>
+</div>
+
+<script>
+let cloud = null;
+try { cloud = window.createCloud(); } catch (e) { console.error('cloud init failed', e); }
+if (!cloud) document.getElementById('gateErr').textContent = '云服务未加载，请刷新页面重试';
+let adminHash = null;   // 管理员密码哈希，仅存内存，不落地
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg, bad) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 2600);
+}
+
+async function hashPw(pw) {
+  const data = new TextEncoder().encode('regcheckin:v1:' + pw);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- 新版密码派生：PBKDF2-HMAC-SHA256（21 万次迭代 + 每账号随机盐） ----------
+   浏览器端完成慢哈希，服务端只存 bcrypt 慢哈希；密码明文永不离开本机。 */
+const PBKDF2_ITERS = 210000;
+function randSalt() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function deriveKey(pw, saltHex, iters) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), { name: 'PBKDF2' }, false, ['deriveBits']);
+  const salt = new Uint8Array(saltHex.match(/.{2}/g).map(h => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iters || PBKDF2_ITERS, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- 登录 ---------- */
+document.getElementById('gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const errEl = document.getElementById('gateErr');
+  errEl.textContent = '';
+  const btn = document.getElementById('gateBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 验证中…';
+  try {
+    if (!cloud) throw new Error('云服务未加载，请刷新页面重试');
+    const pw = document.getElementById('adminPw').value;
+    // 读取该管理员当前使用的密码算法与盐（盐非机密）
+    const preRes = await cloud.database.rpc('admin_login_pre', {});
+    if (preRes.error) throw preRes.error;
+    const pre = typeof preRes.data === 'string' ? JSON.parse(preRes.data) : preRes.data;
+    const hash = (pre && pre.algo === 'bcrypt-pbkdf2')
+      ? await deriveKey(pw, pre.salt, PBKDF2_ITERS)
+      : await hashPw(pw);
+    const { data, error } = await cloud.database.rpc('admin_login', { p_hash: hash });
+    if (error) throw error;
+    const res = typeof data === 'string' ? JSON.parse(data) : data;
+    if (!res || res.ok !== true) { errEl.textContent = (res && res.msg) || '密码不正确，请重试'; return; }
+    let activeHash = hash;
+    if (res.upgrade && res.upgrade.ticket) {
+      // 旧版哈希账号：登录成功后自动升级为 PBKDF2 + bcrypt 强哈希
+      const newKey = await deriveKey(pw, res.upgrade.salt, res.upgrade.iters || PBKDF2_ITERS);
+      const up = await cloud.database.rpc('admin_upgrade_password', { p_ticket: res.upgrade.ticket, p_new: newKey });
+      if (!up.error) {
+        const upRes = typeof up.data === 'string' ? JSON.parse(up.data) : up.data;
+        if (upRes && upRes.ok) activeHash = newKey;
+      }
+    }
+    adminHash = activeHash;
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('dash').classList.add('show');
+    document.getElementById('adminPw').value = '';
+    await loadAll();
+    // 管理端自动同步：每 8 秒拉取一次最新登记，无需手动点刷新
+    clearInterval(window.__checkinAuto);
+    window.__checkinAuto = setInterval(function () {
+      if (!adminHash) return;
+      loadStats();
+      loadOnline();
+      loadAccounts();
+      loadRecords(document.getElementById('searchInput').value.trim());
+    }, 8000);
+  } catch (ex) {
+    errEl.textContent = '验证失败：' + (ex.message || ex);
+  } finally {
+    btn.disabled = false; btn.textContent = '进入后台 ▸';
+  }
+});
+
+document.getElementById('logoutBtn').onclick = () => {
+  clearInterval(window.__checkinAuto);
+  window.__checkinAuto = null;
+  adminHash = null;
+  document.getElementById('adminPw').value = '';
+  document.getElementById('dash').classList.remove('show');
+  document.getElementById('gate').style.display = 'grid';
+};
+
+/* ---------- Tab 切换 ---------- */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.hidden = true);
+    document.getElementById(tab.dataset.panel).hidden = false;
+  };
+});
+
+/* ---------- 数据加载 ---------- */
+async function loadAll() {
+  await Promise.all([loadStats(), loadRecords(''), loadAccounts(), loadOnline()]);
+}
+
+async function loadStats() {
+  const { data, error } = await cloud.database.rpc('admin_stats', { p_hash: adminHash });
+  if (error) { toast(error.message, true); return; }
+  const s = typeof data === 'string' ? JSON.parse(data) : data;
+  if (s && s.ok === false) { toast(s.msg || '管理员密码不正确', true); return; }
+  document.getElementById('statCheckins').textContent = s.checkins ?? 0;
+  document.getElementById('statAccounts').textContent = s.accounts ?? 0;
+  document.getElementById('statToday').textContent = s.today ?? 0;
+}
+
+/* ---------- 在线用户 ---------- */
+async function loadOnline() {
+  const { data, error } = await cloud.database.rpc('admin_online_list', { p_hash: adminHash });
+  if (error) { toast(error.message, true); return; }
+  const s = typeof data === 'string' ? JSON.parse(data) : data;
+  if (!s) return;
+  if (s.ok === false) { toast(s.msg || '管理员密码不正确', true); return; }
+  const rows = s.sessions || [];
+  document.getElementById('statOnline').textContent = s.online ?? 0;
+  document.getElementById('onlineSummary').textContent =
+    '在线 ' + (s.online ?? 0) + ' · 已登记 ' + (s.registered_online ?? 0);
+  const body = document.getElementById('onlineBody');
+  body.innerHTML = '';
+  document.getElementById('onlineEmpty').hidden = !(rows.length === 0);
+  rows.forEach(r => {
+    const pageName = r.page === 'user' ? '登记端'
+      : (r.page === 'register' ? '创建账号'
+      : (r.page === 'index' ? '首页' : (r.page || '—')));
+    let ago = '—';
+    if (r.last_seen) {
+      const secs = Math.max(0, Math.round((Date.now() - new Date(r.last_seen).getTime()) / 1000));
+      const clock = new Date(r.last_seen).toLocaleTimeString('zh-CN', { timeZone: 'Asia/Shanghai' });
+      const rel = secs < 60 ? (secs + ' 秒前')
+        : (secs < 3600 ? (Math.round(secs / 60) + ' 分钟前') : (Math.round(secs / 3600) + ' 小时前'));
+      ago = clock + '（' + rel + '）';
+    }
+    const who = r.display_name || r.username || '未登录访客';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="who">${esc(who)}</div><div class="sub mono">${r.username ? '@' + esc(r.username) : '尚未登记'}</div></td>
+      <td><div>${esc(r.display_name || '—')}</div></td>
+      <td><div class="dev">${esc(r.device_info || '—')}</div></td>
+      <td><div class="mono">${esc(r.ip_address || '—')}</div></td>
+      <td><div>${esc(pageName)}</div></td>
+      <td><div>${esc(ago)}</div></td>`;
+    body.appendChild(tr);
+  });
+}
+
+async function loadRecords(keyword) {
+  const { data, error } = await cloud.database.rpc('admin_list_checkins', { p_hash: adminHash, p_keyword: keyword || '' });
+  if (error) { toast(error.message, true); return; }
+  const rows = typeof data === 'string' ? JSON.parse(data) : data;
+  if (rows && rows.ok === false) { toast(rows.msg || '管理员密码不正确', true); return; }
+  const body = document.getElementById('recordsBody');
+  body.innerHTML = '';
+  document.getElementById('recordsEmpty').hidden = !(rows.length === 0);
+  rows.forEach(r => {
+    const time = r.time_label || (r.checked_at ? new Date(r.checked_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '—');
+    const rawDev = r.device_info || '—';
+    const fpMatch = rawDev.match(/\[(FP-[A-F0-9]+)\]/);
+    const fpCode = fpMatch ? fpMatch[1] : '';
+    const devText = fpMatch ? rawDev.replace(/\s*\[FP-[A-F0-9]+\]/, '') : rawDev;
+    const fpTag = fpCode ? `<div class="fp-tag" title="浏览器指纹 · 同一网络下区分不同设备">${esc(fpCode)}</div>` : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="who">${esc(r.display_name)}</div><div class="sub mono">@${esc(r.username)}</div></td>
+      <td><div>${esc(time)}</div></td>
+      <td><div class="dev">${esc(devText)}</div>${fpTag}</td>
+      <td><div class="sub mono">${esc(r.ip_address || '—')}</div></td>
+      <td><div>${esc(r.note || '—')}</div></td>
+      <td><div class="sub mono">${esc(r.phone || '—')}</div></td>`;
+    body.appendChild(tr);
+  });
+}
+
+async function loadAccounts() {
+  const { data, error } = await cloud.database.rpc('admin_list_accounts', { p_hash: adminHash });
+  if (error) { toast(error.message, true); return; }
+  const rows = typeof data === 'string' ? JSON.parse(data) : data;
+  if (rows && rows.ok === false) { toast(rows.msg || '管理员密码不正确', true); return; }
+  const body = document.getElementById('accountsBody');
+  body.innerHTML = '';
+  document.getElementById('accountsEmpty').hidden = !(rows.length === 0);
+  rows.forEach(r => {
+    const created = r.created_at ? new Date(r.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '—';
+    const active = r.status === 'active';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono">${esc(r.username)}</td>
+      <td>${esc(r.display_name)}</td>
+      <td class="sub mono">${esc(r.phone || '—')}</td>
+      <td><span class="tag ${active ? 'tag-ok' : 'tag-off'}">${active ? '正常' : '已停用'}</span></td>
+      <td class="sub">${esc(created)}</td>
+      <td><div class="row-actions">
+        <button class="mini-btn" data-act="toggle" data-id="${r.id}" data-status="${active ? 'disabled' : 'active'}">${active ? '停用' : '启用'}</button>
+        <button class="mini-btn" data-act="reset" data-id="${r.id}" data-name="${esc(r.display_name)}">重置密码</button>
+      </div></td>`;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('button[data-act]').forEach(b => b.onclick = () => onAccountAction(b));
+}
+
+/* ---------- 账号操作 ---------- */
+function onAccountAction(btn) {
+  const act = btn.dataset.act;
+  const id = Number(btn.dataset.id);
+  if (act === 'toggle') {
+    const status = btn.dataset.status;
+    cloud.database.rpc('admin_set_account_status', { p_hash: adminHash, p_id: id, p_status: status })
+      .then(({ data, error }) => {
+        if (error) { toast(error.message, true); return; }
+        const res = typeof data === 'string' ? JSON.parse(data) : data;
+        if (res && res.ok === false) { toast(res.msg || '操作失败', true); return; }
+        toast(status === 'active' ? '已启用' : '已停用');
+        loadAccounts();
+      }).catch(ex => toast('出错了：' + (ex.message || ex), true));
+  } else if (act === 'reset') {
+    openResetModal(id, btn.dataset.name);
+  }
+}
+
+document.getElementById('refreshBtn').onclick = () => { loadAll(); toast('已刷新'); };
+document.getElementById('searchBtn').onclick = () => loadRecords(document.getElementById('searchInput').value.trim());
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadRecords(e.target.value.trim());
+});
+
+/* ---------- 弹窗逻辑 ---------- */
+let modalMode = null, modalTargetId = null;
+const modalMask = document.getElementById('modalMask');
+const modalFields = document.getElementById('modalFields');
+
+function openCreateModal() {
+  modalMode = 'create'; modalTargetId = null;
+  document.getElementById('modalTitle').textContent = '新建账号';
+  modalFields.innerHTML = `
+    <div class="field"><label>账号 *</label><input id="mUsername"></div>
+    <div class="field"><label>姓名 *</label><input id="mName"></div>
+    <div class="field"><label>手机号</label><input id="mPhone"></div>
+    <div class="field"><label>初始密码 *</label><input id="mPassword" type="password" autocomplete="new-password"></div>`;
+  document.getElementById('modalErr').textContent = '';
+  modalMask.classList.add('show');
+}
+function openResetModal(id, name) {
+  modalMode = 'reset'; modalTargetId = id;
+  document.getElementById('modalTitle').textContent = '重置密码 · ' + name;
+  modalFields.innerHTML = `<div class="field"><label>新密码 *</label><input id="mNewPw" type="password" autocomplete="new-password"></div>`;
+  document.getElementById('modalErr').textContent = '';
+  modalMask.classList.add('show');
+}
+document.getElementById('createAcctBtn').onclick = openCreateModal;
+
+/* 清除已停用账号：只删 disabled，正常账号不受影响 */
+document.getElementById('clearDisabledBtn').onclick = async () => {
+  const btn = document.getElementById('clearDisabledBtn');
+  btn.disabled = true;
+  try {
+    const { data, error } = await cloud.database.rpc('admin_list_accounts', { p_hash: adminHash });
+    if (error) throw error;
+    const rows = typeof data === 'string' ? JSON.parse(data) : data;
+    const offCount = rows.filter(r => r.status !== 'active').length;
+    if (!offCount) { toast('没有已停用的账号'); return; }
+    if (!confirm('清除 ' + offCount + ' 个停用账号？正常账号不受影响。')) return;
+    const r2 = await cloud.database.rpc('admin_clear_disabled', { p_hash: adminHash });
+    if (r2.error) throw r2.error;
+    const res = typeof r2.data === 'string' ? JSON.parse(r2.data) : r2.data;
+    if (!res || !res.ok) { toast((res && res.msg) || '清除失败', true); return; }
+    toast('已清除 ' + (res.deleted ?? offCount) + ' 个停用账号');
+    loadAccounts(); loadStats();
+  } catch (ex) {
+    toast('出错了：' + (ex.message || ex), true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('modalCancel').onclick = () => modalMask.classList.remove('show');
+modalMask.addEventListener('click', e => { if (e.target === modalMask) modalMask.classList.remove('show'); });
+
+document.getElementById('modalOk').onclick = async () => {
+  const errEl = document.getElementById('modalErr');
+  errEl.textContent = '';
+  try {
+    if (modalMode === 'create') {
+      const username = document.getElementById('mUsername').value.trim();
+      const name = document.getElementById('mName').value.trim();
+      const phone = document.getElementById('mPhone').value.trim();
+      const pw = document.getElementById('mPassword').value;
+      if (!username || !name || !pw) { errEl.textContent = '账号、姓名、密码必填'; return; }
+      if (username.length < 2 || username.length > 32 || /\s/.test(username)) { errEl.textContent = '账号需为 2~32 位，且不能包含空格'; return; }
+      if (name.length > 50) { errEl.textContent = '姓名不能超过 50 字'; return; }
+      if (phone.length > 30) { errEl.textContent = '联系电话过长'; return; }
+      if (pw.length < 6) { errEl.textContent = '密码至少 6 位'; return; }
+      const salt = randSalt();
+      const hash = await deriveKey(pw, salt, PBKDF2_ITERS);
+      const { data, error } = await cloud.database.rpc('admin_create_account', {
+        p_hash: adminHash, p_username: username, p_name: name, p_phone: phone || null, p_pw: hash, p_salt: salt
+      });
+      if (error) throw error;
+      const res = typeof data === 'string' ? JSON.parse(data) : data;
+      if (!res.ok) { errEl.textContent = res.msg || '创建失败'; return; }
+      modalMask.classList.remove('show'); toast('账号已创建'); loadAccounts(); loadStats();
+    } else if (modalMode === 'reset') {
+      const pw = document.getElementById('mNewPw').value;
+      if (!pw || pw.length < 6) { errEl.textContent = '密码至少 6 位'; return; }
+      const salt = randSalt();
+      const hash = await deriveKey(pw, salt, PBKDF2_ITERS);
+      const { data, error } = await cloud.database.rpc('admin_reset_password', {
+        p_hash: adminHash, p_id: modalTargetId, p_new: hash, p_salt: salt
+      });
+      if (error) throw error;
+      const res = typeof data === 'string' ? JSON.parse(data) : data;
+      if (!res.ok) { errEl.textContent = res.msg || '重置失败'; return; }
+      modalMask.classList.remove('show'); toast('密码已重置');
+    }
+  } catch (ex) { errEl.textContent = '出错：' + (ex.message || ex); }
+};
+
+/* ---------- 修改管理员密码 ---------- */
+document.getElementById('changePwBtn').onclick = async () => {
+  const oldPw = document.getElementById('oldPw').value;
+  const newPw = document.getElementById('newPw').value;
+  const newPw2 = document.getElementById('newPw2').value;
+  if (!oldPw || !newPw) { toast('请填写完整', true); return; }
+  if (newPw !== newPw2) { toast('两次新密码不一致', true); return; }
+  try {
+    const preRes = await cloud.database.rpc('admin_login_pre', {});
+    const pre = preRes.error ? null : (typeof preRes.data === 'string' ? JSON.parse(preRes.data) : preRes.data);
+    const oldHash = (pre && pre.algo === 'bcrypt-pbkdf2')
+      ? await deriveKey(oldPw, pre.salt, PBKDF2_ITERS)
+      : await hashPw(oldPw);
+    const newSalt = randSalt();
+    const newHash = await deriveKey(newPw, newSalt, PBKDF2_ITERS);
+    const { data, error } = await cloud.database.rpc('admin_change_password', { p_old: oldHash, p_new: newHash, p_salt: newSalt });
+    if (error) throw error;
+    if (data !== true) { toast('当前密码不正确', true); return; }
+    adminHash = newHash;
+    document.getElementById('oldPw').value = '';
+    document.getElementById('newPw').value = '';
+    document.getElementById('newPw2').value = '';
+    toast('管理员密码已更新');
+  } catch (ex) { toast('出错：' + (ex.message || ex), true); }
+};
+
+/* ---------- 站内跳转动画：返回首页反向扫屏 ---------- */
+(function () {
+  var wipe = document.getElementById('pageWipe');
+  function clearWipe() {
+    if (wipe) wipe.classList.remove('go', 'back');
+    document.querySelectorAll('a.is-clicked').forEach(function (a) { a.classList.remove('is-clicked'); });
+  }
+  window.addEventListener('pageshow', clearWipe);
+  clearWipe();
+  var timer = null;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || !/\.html/.test(a.getAttribute('href') || '')) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    a.classList.add('is-clicked');
+    if (wipe) {
+      wipe.classList.toggle('back', a.classList.contains('home-link'));
+      wipe.classList.add('go');
+    }
+    try {
+      sessionStorage.setItem('checkin_nav_ts', String(Date.now()));
+      sessionStorage.removeItem('checkinReturnHome');
+      if (a.classList.contains('home-link')) {
+        sessionStorage.setItem('checkinReturnHome', '1');
+        sessionStorage.setItem('checkin_wipe_theme', 'dark');
+      }
+    } catch (err) {}
+    clearTimeout(timer);
+    timer = setTimeout(clearWipe, 1800);
+    setTimeout(function () { location.href = a.getAttribute('href'); }, 820);
+  });
+})();
+</script>
+<script src="auto-update.js?sharecode=V5W3L7HL56&v=151"></script>
+</body>
+</html>
